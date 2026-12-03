@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { closeIncidentService } from '../incident/service/incident_service';
+import { authService } from '../auth/services/authService';
+import { isSuperAdmin } from '../../utils/permissions';
 import { logger } from '../../utils/logger';
 
 /**
@@ -45,12 +47,17 @@ export function useClotureIncident(collaboration, mutateCollaboration) {
 
   // Clôturer l'incident
   const handleCloseIncident = async () => {
-    if (!resolutionStartDate || !resolutionEndDate) {
+    // Le Super Admin peut clôturer sans dates ni tâches terminées (le backend
+    // l'autorise déjà, cf. CloseIncidentView) — utile notamment pour corriger
+    // les incidents passés à `resolved` avant l'existence de cette exigence.
+    const admin = isSuperAdmin(authService.getCurrentUser());
+
+    if (!admin && (!resolutionStartDate || !resolutionEndDate)) {
       setCloseAlert({ type: 'danger', message: 'Veuillez renseigner les deux dates.' });
       return;
     }
 
-    if (new Date(resolutionStartDate) > new Date(resolutionEndDate)) {
+    if (resolutionStartDate && resolutionEndDate && new Date(resolutionStartDate) > new Date(resolutionEndDate)) {
       setCloseAlert({ type: 'danger', message: 'La date de début doit être antérieure à la date de fin.' });
       return;
     }

@@ -10,7 +10,6 @@ import { TableActionsMenu } from '../../../../components/molecules/TableActionsM
 import { gravite, libelleGravite } from '../../../../utils/gravite';
 import { titreIncident, descriptionRedondante } from '../../../../utils/titreIncident';
 import { lieuIncident } from '../../../../utils/lieuIncident';
-import { useIncidentPredictions } from '../../../../hooks/useIncidentPredictions';
 import { IS_MAPBOX } from '../../../../config/mapEngine';
 import { OSM_STYLE } from '../../../../config/mapStyles';
 import { CarteSignalementsMapLibre } from './CarteSignalementsMapLibre';
@@ -175,23 +174,20 @@ export const IncidentList = ({
   const isAdmin = !isSuperAdmin && getAccessibleNavIds(user).includes('incidents');
   const monOrgId = user?.organisation_member;
 
-  const predictionsMap = useIncidentPredictions(incidents);
-
-  const lignes = useMemo(() => incidents.map((incident) => {
-    const pred = predictionsMap[incident.id] || null;
-    return {
-      incident,
-      pred,
-      niveau: gravite(incident, pred),
-      // Ni le titre ni la description ne sont coupés : on les affiche en entier.
-      titre: titreIncident(incident, Infinity),
-      description: descriptionPleine(incident),
-      lieu: lieuIncident(incident),
-      charge: priseEnChargeDe(incident, monOrgId),
-      auteur: auteurDe(incident),
-      quand: quandRelatif(incident.created_at),
-    };
-  }), [incidents, monOrgId, predictionsMap]);
+  // `incident.severity` est tenu à jour côté backend dès qu'une prédiction IA est
+  // disponible (cf. tasks.analyze_incident_with_model_task) : plus besoin d'aller
+  // chercher la prédiction de chaque incident un par un pour calculer la gravité.
+  const lignes = useMemo(() => incidents.map((incident) => ({
+    incident,
+    niveau: gravite(incident),
+    // Ni le titre ni la description ne sont coupés : on les affiche en entier.
+    titre: titreIncident(incident, Infinity),
+    description: descriptionPleine(incident),
+    lieu: lieuIncident(incident),
+    charge: priseEnChargeDe(incident, monOrgId),
+    auteur: auteurDe(incident),
+    quand: quandRelatif(incident.created_at),
+  })), [incidents, monOrgId]);
 
   const listeActions = (incident, charge) => [
     { id: 'view', label: 'Voir le détail', icon: Eye, onSelect: () => onSelectIncident?.(incident) },

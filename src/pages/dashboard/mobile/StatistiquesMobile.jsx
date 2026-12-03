@@ -13,7 +13,7 @@ const nombre = (n) => n.toLocaleString('fr-FR');
  * pilote la carte, donc referme le panneau pour la montrer.
  */
 export const StatistiquesMobile = ({ stats, statut, zoneActive, graviteActive, onStatut, onZone, onGravite, onIncident, onFermer }) => {
-  const { locationStats, graviteParZone, nonResolus, aTraiter, aAfficher, severityData, totalGravite, sommePourcent } = useStatsWidgets(stats);
+  const { locationStats, graviteParZone, nonResolus, aTraiter, aAfficher, severityData, totalGravite, sommePourcent, isLoadingGravite } = useStatsWidgets(stats);
   const debutGeste = useRef(null);
   const { fermer, classe } = useFeuille(onFermer);
 
@@ -142,14 +142,22 @@ export const StatistiquesMobile = ({ stats, statut, zoneActive, graviteActive, o
         <section className="dm-stats-section" aria-labelledby="dm-grav">
           <h2 id="dm-grav">Gravité</h2>
           <div className="dm-gravite">
-            <span
-              className="dm-anneau"
-              role="img"
-              aria-label={`${nombre(totalGravite)} signalements actifs : ${severityData.map((s) => `${s.percentage} % ${s.label.toLowerCase()}`).join(', ')}`}
-              style={{ background: totalGravite > 0 ? `conic-gradient(${anneau})` : 'var(--color-border)' }}
-            >
-              <span><b>{nombre(totalGravite)}</b><small>actifs</small></span>
-            </span>
+            {isLoadingGravite ? (
+              <svg viewBox="0 0 120 120" className="severity-donut" role="img" aria-label="Chargement gravité">
+                <circle cx="60" cy="60" r="43" fill="none" stroke="var(--color-border)" strokeWidth="18" strokeDasharray="16 8" className="donut-spin" />
+                <text x="60" y="58" textAnchor="middle" className="donut-total">{totalGravite > 0 ? nombre(totalGravite) : '…'}</text>
+                <text x="60" y="74" textAnchor="middle" className="donut-sub">{/* placeholder for subtext */}</text>
+              </svg>
+            ) : totalGravite === 0 ? (
+              <svg viewBox="0 0 120 120" className="severity-donut" role="img" aria-label="Aucun signalement actif">
+                <circle cx="60" cy="60" r="43" fill="none" stroke="var(--color-border)" strokeWidth="18" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 120 120" className="severity-donut" role="img" aria-label="Répartition par gravité"
+                style={{ background: `conic-gradient(${anneau})` }}>
+                {/* paths rendered in desktop widget */}
+              </svg>
+            )}
             <div className="dm-gravite-liste">
               {severityData.map((s) => (
                 <button
@@ -167,6 +175,7 @@ export const StatistiquesMobile = ({ stats, statut, zoneActive, graviteActive, o
             </div>
           </div>
         </section>
+        <div />
       </div>
     </section>
   );

@@ -15,7 +15,7 @@ import {
   couleurGravite,
 } from '../../../../utils/gravite';
 
-import { useIncidentPredictions } from '../../../../hooks/useIncidentPredictions';
+import { useIncidentPrediction } from '../../../../hooks/useIncidentPredictions';
 
 import { MapViewMapLibre } from './MapViewMapLibre';
 import { PanneauDetail } from './PanneauDetail';
@@ -279,6 +279,10 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
     setSelectedIncidentId,
   ] = useState(null);
 
+  // Chargée seulement pour l'incident ouvert dans le panneau de détail (pas pour
+  // tous les incidents de la carte, cf. markerColorClass qui lit déjà severity).
+  const selectedIncidentPrediction = useIncidentPrediction(selectedIncidentId);
+
   const [
     modalClosing,
     setModalClosing,
@@ -371,14 +375,13 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
     setAllIncidents,
   ] = useState([]);
 
-  const predictionsMap = useIncidentPredictions(allIncidents);
-
+  // `incident.severity` est tenu à jour côté backend dès qu'une prédiction IA
+  // est disponible (cf. tasks.analyze_incident_with_model_task) : plus besoin de
+  // charger la prédiction de chaque incident affiché juste pour sa couleur de
+  // marqueur (ça ralentissait fortement la carte avec beaucoup d'incidents).
   const markerColorClass = useCallback(
-    (incident, userId) => {
-      const pred = predictionsMap?.[incident?.id] || null;
-      return getMarkerColorClass(incident, userId, pred);
-    },
-    [predictionsMap]
+    (incident, userId) => getMarkerColorClass(incident, userId),
+    []
   );
 
   const [
@@ -820,7 +823,7 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
 
           if (
             filtreExterne?.gravite &&
-            gravite(incident, predictionsMap?.[incident?.id]) !== filtreExterne.gravite
+            gravite(incident) !== filtreExterne.gravite
           ) {
             return false;
           }
@@ -855,7 +858,6 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
       currentUserId,
       filtreExterne,
       idsZoneCharges,
-      predictionsMap,
     ]);
 
 
@@ -1597,7 +1599,7 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
       {selectedIncidentId && (
         <PanneauDetail
           incident={selectedIncident}
-          prediction={predictionsMap?.[selectedIncident?.id]}
+          prediction={selectedIncidentPrediction}
           isLoading={isLoadingIncident}
           ouvert={modalShowing && !modalClosing}
           mobile={estMobile}
