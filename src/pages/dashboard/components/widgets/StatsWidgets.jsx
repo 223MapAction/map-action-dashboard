@@ -25,13 +25,14 @@ const arc = (cx, cy, r, ri, a0, a1) => {
  * - Gravité : `onGravite(cle)` filtre la carte par niveau.
  */
 export const StatsWidgets = ({ stats, zoneActive = null, graviteActive = null, onZone, onGravite, onIncident }) => {
-  const { locationStats, graviteParZone, nonResolus, aTraiter, aAfficher, severityData, totalGravite, sommePourcent } = useStatsWidgets(stats);
+  const { locationStats, graviteParZone, nonResolus, aTraiter, aAfficher, severityData, totalGravite, sommePourcent, isLoadingGravite } = useStatsWidgets(stats);
 
   let angle = -Math.PI / 2;
   const segments = severityData.map((item) => {
     const debut = angle;
-    angle += (item.percentage / sommePourcent) * Math.PI * 2;
-    return { ...item, d: arc(60, 60, 52, 34, debut, angle - 0.001) };
+    const part = item.percentage !== null ? (item.percentage / sommePourcent) : 0;
+    angle += part * Math.PI * 2;
+    return { ...item, d: part > 0 ? arc(60, 60, 52, 34, debut, angle - 0.001) : null };
   });
 
   return (
@@ -86,7 +87,7 @@ export const StatsWidgets = ({ stats, zoneActive = null, graviteActive = null, o
           {nonResolus && <small>{aTraiter.length.toLocaleString('fr-FR')} en attente</small>}
         </header>
         <div className="widget-content widget-content-list">
-          {!nonResolus ? (
+          {!nonResolus || isLoadingGravite ? (
             [0, 1, 2, 3].map((n) => (
               <div key={n} className="todo-row todo-row-chargement" aria-hidden="true">
                 <ShimmerThumbnail height={38} width={38} rounded />
@@ -122,7 +123,13 @@ export const StatsWidgets = ({ stats, zoneActive = null, graviteActive = null, o
         </header>
         <div className="widget-content severity-content">
           <svg viewBox="0 0 120 120" className="severity-donut" role="img" aria-label="Répartition par gravité">
-            {totalGravite === 0 ? (
+            {isLoadingGravite ? (
+              <>
+                <circle cx="60" cy="60" r="43" fill="none" stroke="var(--color-border)" strokeWidth="18" strokeDasharray="16 8" className="donut-spin" />
+                <text x="60" y="58" textAnchor="middle" className="donut-total">{totalGravite > 0 ? totalGravite.toLocaleString('fr-FR') : '…'}</text>
+                <text x="60" y="74" textAnchor="middle" className="donut-sub">analyse…</text>
+              </>
+            ) : totalGravite === 0 ? (
               <circle cx="60" cy="60" r="43" fill="none" stroke="var(--color-border)" strokeWidth="18" />
             ) : (
               segments.map((s) => s.d && (
@@ -137,21 +144,26 @@ export const StatsWidgets = ({ stats, zoneActive = null, graviteActive = null, o
                 </path>
               ))
             )}
-            <text x="60" y="58" textAnchor="middle" className="donut-total">{totalGravite.toLocaleString('fr-FR')}</text>
-            <text x="60" y="74" textAnchor="middle" className="donut-sub">actifs</text>
+            {!isLoadingGravite && (
+              <>
+                <text x="60" y="58" textAnchor="middle" className="donut-total">{totalGravite.toLocaleString('fr-FR')}</text>
+                <text x="60" y="74" textAnchor="middle" className="donut-sub">actifs</text>
+              </>
+            )}
           </svg>
           <div className="severity-legend">
             {severityData.map((item) => (
               <button
                 key={item.cle}
                 type="button"
-                className={`legend-item ${graviteActive === item.cle ? 'is-active' : ''}`}
+                className={`legend-item ${graviteActive === item.cle ? 'is-active' : ''} ${isLoadingGravite ? 'is-skeleton' : ''}`}
                 aria-pressed={graviteActive === item.cle}
+                disabled={isLoadingGravite}
                 onClick={() => onGravite?.(graviteActive === item.cle ? null : item.cle)}
               >
-                <span className="legend-dot" style={{ backgroundColor: item.color }} />
+                <span className="legend-dot" style={{ backgroundColor: item.color, opacity: isLoadingGravite ? 0.4 : 1 }} />
                 <span className="legend-label">{item.label}</span>
-                <span className="legend-value">{item.percentage} %</span>
+                <span className="legend-value">{item.percentage !== null ? `${item.percentage} %` : '—'}</span>
               </button>
             ))}
           </div>

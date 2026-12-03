@@ -5,6 +5,8 @@ import { aujourdhui } from './dates';
 import { ChampDate } from './ChampDate';
 import { useEstTelephone } from '../../incident/mobile/useEstTelephone';
 import { IcoBouclier, IcoCoche, IcoCroix, IcoAlerte, IcoDepot } from './icones';
+import { authService } from '../../auth/services/authService';
+import { isSuperAdmin } from '../../../utils/permissions';
 
 // Le type du fichier se lit à sa couleur, comme dans un explorateur.
 const TEINTES = {
@@ -44,6 +46,10 @@ export const ResolveModal = ({
   const inputRef = useRef(null);
   const [survol, setSurvol] = useState(false);
   const today = aujourdhui();
+  // Le Super Admin peut résoudre sans dates (le backend l'autorise déjà) —
+  // utile pour corriger les incidents passés à `resolved` avant l'existence
+  // de cette exigence.
+  const estAdmin = isSuperAdmin(authService.getCurrentUser());
 
   const deposer = (e) => {
     e.preventDefault();
@@ -64,7 +70,7 @@ export const ResolveModal = ({
         <>
           <span className="dg-espace" />
           <button type="button" className="dg-btn dg-btn-g" onClick={close} disabled={enCours}>Pas maintenant</button>
-          <button type="button" className="dg-btn dg-btn-ok" onClick={onResoudre} disabled={enCours || !debut || !fin}>
+          <button type="button" className="dg-btn dg-btn-ok" onClick={onResoudre} disabled={enCours || (!estAdmin && (!debut || !fin))}>
             {enCours
               ? <><span className="dg-spin" aria-hidden="true" />Résolution…</>
               : <><IcoCoche />Résoudre le signalement</>}

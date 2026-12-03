@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
 import { NIVEAUX_GRAVITE, lireRepartitionApi, couleurGravite, gravite } from '../../../../utils/gravite';
-import { getIncidentsFilteredService } from '../../service/dashboard_service';
+import { getAllIncidentsFilteredService } from '../../service/dashboard_service';
 import { getIncidentService } from '../../../incident/service/incident_service';
-import { useIncidentPredictions } from '../../../../hooks/useIncidentPredictions';
 
 const ORDRE_GRAVITE = { high: 0, medium: 1, low: 2, unknown: 3 };
 
@@ -37,34 +36,34 @@ export const useStatsWidgets = (stats) => {
   // À rebrancher quand l'API fournira by_zone[].by_severity.
   const graviteParZone = null;
 
-  // Les signalements encore déclarés (personne ne les a pris), du plus grave au
-  // plus ancien. Le classement se fait sur la liste légère de la carte (rapide,
-  // cache SWR partagé) ; seuls les 4 affichés sont ensuite lus en détail pour
-  // avoir le titre entier, la localité et la vignette.
+  // Les signalements non résolus (actifs) du tableau de bord.
+  // Parcourt toutes les pages pour avoir la totalité des signalements plateforme (pas seulement les 60 premiers).
   const { data: nonResolus } = useSWR(
-    ['incident-filter', 'unresolved', 60],
-    () => getIncidentsFilteredService({ scope: 'unresolved', page: 1, page_size: 60 }),
-    { revalidateOnFocus: false }
+    ['incident-filter', 'unresolved', 'all'],
+    () => getAllIncidentsFilteredService({ scope: 'unresolved' }),
+    { revalidateOnFocus: false, dedupingInterval: 60000 }
   );
 
   const nonResolusList = useMemo(() => {
-    const liste = nonResolus?.results || (Array.isArray(nonResolus) ? nonResolus : []);
-    return liste.filter((i) => (i.etat || 'declared') === 'declared' && !i.is_deleted);
+    const liste = Array.isArray(nonResolus) ? nonResolus : (nonResolus?.results || []);
+    return liste.filter((i) => i.etat !== 'resolved' && !i.is_deleted);
   }, [nonResolus]);
 
-  const predictionsNonResolus = useIncidentPredictions(nonResolusList);
-
+  // `incident.severity` est tenu à jour côté backend dès qu'une prédiction IA est
+  // disponible (cf. tasks.analyze_incident_with_model_task sur l'API) : `gravite()`
+  // le lit directement, plus besoin de charger la prédiction de chaque incident non
+  // résolu de la plateforme un par un (c'est ce qui ralentissait fortement ces widgets).
   const aTraiter = useMemo(() => {
     return nonResolusList
-      .map((i) => {
-        const pred = predictionsNonResolus?.[i.id] || null;
-        return { ...i, _gravite: gravite(i, pred) };
-      })
+      .filter((i) => (i.etat || 'declared') === 'declared')
+      .map((i) => ({ ...i, _gravite: gravite(i) }))
+      // Keep only high gravité incidents for "À traiter"
+      .filter((i) => i._gravite === 'high')
       .sort((a, b) =>
         ORDRE_GRAVITE[a._gravite] - ORDRE_GRAVITE[b._gravite] ||
         new Date(a.created_at) - new Date(b.created_at)
       );
-  }, [nonResolusList, predictionsNonResolus]);
+  }, [nonResolusList]);
 
   const idsAffiches = aTraiter.slice(0, 4).map((i) => i.id);
   const { data: details } = useSWR(
@@ -77,18 +76,20 @@ export const useStatsWidgets = (stats) => {
   );
   const aAfficher = aTraiter.slice(0, 4).map((i) => {
     const d = details?.[i.id] || {};
-    const pred = predictionsNonResolus?.[i.id] || null;
     const merged = { ...i, ...d };
-    return { ...merged, _gravite: gravite(merged, pred) };
+    return { ...merged, _gravite: gravite(merged) };
   });
 
+  const isLoadingGravite = !nonResolus;
+
   const severityData = useMemo(() => {
-    if (nonResolusList.length > 0 && Object.keys(predictionsNonResolus).length > 0) {
+    if (nonResolusList.length > 0) {
       const compteurs = { high: 0, medium: 0, low: 0 };
       nonResolusList.forEach((inc) => {
-        const pred = predictionsNonResolus?.[inc.id] || null;
-        const g = gravite(inc, pred);
-        compteurs[g] = (compteurs[g] || 0) + 1;
+        const g = gravite(inc);
+        if (compteurs[g] !== undefined) {
+          compteurs[g] += 1;
+        }
       });
       const total = nonResolusList.length;
       return NIVEAUX_GRAVITE.map(({ cle, libelle }) => ({
@@ -100,17 +101,31 @@ export const useStatsWidgets = (stats) => {
       }));
     }
 
-    const niveaux = lireRepartitionApi(stats?.by_severity);
-    return NIVEAUX_GRAVITE.map(({ cle, libelle }) => {
-      const n = niveaux.find((x) => x.cle === cle);
-      return { cle, label: libelle, count: n?.count ?? 0, percentage: n?.percentage ?? 0, color: couleurGravite(cle) };
-    });
-  }, [stats, nonResolusList, predictionsNonResolus]);
+    return NIVEAUX_GRAVITE.map(({ cle, libelle }) => ({
+      cle,
+      label: libelle,
+      count: 0,
+      percentage: null,
+      color: couleurGravite(cle),
+    }));
+  }, [nonResolusList]);
 
-  const totalGravite = severityData.reduce((s, x) => s + x.count, 0);
-  const sommePourcent = severityData.reduce((s, x) => s + x.percentage, 0) || 1;
+  const totalGravite = isLoadingGravite
+    ? (stats?.total_alerts || nonResolusList.length || 0)
+    : severityData.reduce((s, x) => s + (x.count || 0), 0);
+  const sommePourcent = severityData.reduce((s, x) => s + (x.percentage || 0), 0) || 1;
 
-  return { locationStats, graviteParZone, nonResolus, aTraiter, aAfficher, severityData, totalGravite, sommePourcent };
+  return {
+    locationStats,
+    graviteParZone,
+    nonResolus,
+    aTraiter,
+    aAfficher,
+    severityData,
+    totalGravite,
+    sommePourcent,
+    isLoadingGravite,
+  };
 };
 
 export default useStatsWidgets;

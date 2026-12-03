@@ -221,6 +221,17 @@
   opacity: 0.25;
 }
 
+/* Donut loading spinner */
+.donut-spin {
+  animation: donutSpin 1.2s linear infinite;
+  transform-origin: 60px 60px;
+}
+
+@keyframes donutSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .donut-total {
   font-size: 20px;
   font-weight: 700;
@@ -261,6 +272,27 @@
   white-space: nowrap;
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+.donut-spin {
+  transform-origin: 60px 60px;
+  animation: donutSpin 2.5s linear infinite;
+}
+
+@keyframes donutSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.legend-item.is-skeleton {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donut-spin {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

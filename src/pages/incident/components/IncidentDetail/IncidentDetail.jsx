@@ -13,7 +13,7 @@ import {
   ShimmerCircularImage,
   ShimmerButton
 } from 'react-shimmer-effects';
-import { takeInChargeIncidentService, getIncidentService, getIncidentPredictionService } from '../../service/incident_service';
+import { takeInChargeIncidentService, getIncidentService, getIncidentPredictionService, closeIncidentService } from '../../service/incident_service';
 import { requestCollaborationService, getCollaborationsService } from '../../service/collaboration_service';
 import { getIncidentChatHistoryService, sendIncidentChatMessageService } from '../../service/chat_service';
 import { authService } from '../../../auth/services/authService';
@@ -236,6 +236,26 @@ export const IncidentDetail = ({ incident, onBack, isLoading = false }) => {
   const basculerChat = () => (chatOpen ? fermerChat() : setChatOpen(true));
   const afficherToast = (texte) => setToast({ texte, n: Date.now() });
   const chatMessagesEndRef = useRef(null);
+
+  // Résolution directe par un Super Admin, sans dates ni tâches (le backend
+  // l'autorise, cf. CloseIncidentView) — utile notamment pour les incidents
+  // qu'aucun flux normal ne permet de clôturer proprement.
+  const [resolvingIncident, setResolvingIncident] = useState(false);
+  const handleResoudre = async () => {
+    if (!window.confirm("Résoudre cet incident maintenant, sans dates de résolution ni vérification des tâches ?")) {
+      return;
+    }
+    setResolvingIncident(true);
+    try {
+      await closeIncidentService(safeIncident.id, {});
+      afficherToast('Incident résolu.');
+      await mutate();
+    } catch (err) {
+      afficherToast(err?.response?.data?.error || 'Erreur lors de la résolution.');
+    } finally {
+      setResolvingIncident(false);
+    }
+  };
 
   const [messages, setMessages] = useState([
     { id: 1, sender: 'bot', text: 'Bonjour ! Je suis l\'assistant IA Vision. Comment puis-je vous aider avec cet incident ?' }
@@ -936,6 +956,8 @@ export const IncidentDetail = ({ incident, onBack, isLoading = false }) => {
           hasPendingRequest={hasPendingRequest}
           hasAcceptedRole={hasAcceptedRole}
           openJoinModal={openJoinModal}
+          onResoudre={handleResoudre}
+          resolvingIncident={resolvingIncident}
           onBack={onBack}
           takingOrg={takingOrg}
           audioRef={audioRef}

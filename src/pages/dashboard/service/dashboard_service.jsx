@@ -62,6 +62,43 @@ export const getIncidentsFilteredService = async (params = {}) => {
 };
 
 /**
+ * Récupère tous les incidents filtrés en parcourant les pages jusqu'à la fin.
+ * @param {Object} params - Ex: { scope: 'unresolved' }
+ * @returns {Promise<Array>} Liste complète de tous les incidents
+ */
+export const getAllIncidentsFilteredService = async (params = {}) => {
+  try {
+    const axios = authService.createAuthenticatedAxios();
+    const pageSize = 100;
+    let page = 1;
+    const all = [];
+
+    while (true) {
+      const queryParams = {
+        scope: params.scope || 'unresolved',
+        page,
+        page_size: pageSize,
+        ...params,
+      };
+      const response = await axios.get(`${API_URL_BASE}/MapApi/incident-filter/`, { params: queryParams });
+      const data = response.data;
+      const results = data?.results || (Array.isArray(data) ? data : []);
+      all.push(...results);
+
+      if (!data?.next || results.length === 0 || page >= 20) {
+        break;
+      }
+      page++;
+    }
+
+    return all;
+  } catch (error) {
+    logger.error('[DASHBOARD] Erreur récupération tous incidents filtrés:', error.response?.status, error.response?.data);
+    throw error;
+  }
+};
+
+/**
  * Récupère la liste des incidents non résolus
  * @deprecated Utiliser getIncidentsFilteredService avec scope='unresolved' pour la carte
  */

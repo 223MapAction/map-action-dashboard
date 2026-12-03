@@ -3,6 +3,7 @@ import {
   ArrowLeft2, Location, Calendar, UserAdd, Danger, MagicStar, Play, Pause,
   VideoSquare, VolumeHigh, Copy, Routing2, Share, Wind, People, Drop,
   Tree, Buildings2, Gallery, InfoCircle, Crown1, Health, ArrowDown2, Profile, CloseCircle, Briefcase, Add,
+  TickCircle,
 } from 'iconsax-react';
 import { ShimmerThumbnail, ShimmerTitle, ShimmerText } from 'react-shimmer-effects';
 import { IS_MAPBOX } from '../../../../config/mapEngine';
@@ -19,6 +20,8 @@ import './vue-detail-chat.css';
 import './vue-detail-agir.css';
 import './vue-detail-mobile.css';
 import { useEstTelephone } from '../../mobile/useEstTelephone';
+import { authService } from '../../../auth/services/authService';
+import { isSuperAdmin } from '../../../../utils/permissions';
 
 /* --------------------------------------------------------------------------
  * Libellés
@@ -141,7 +144,13 @@ export const VueDetail = (props) => {
     audioRef, isPlaying, setIsPlaying, currentTime, duration, togglePlay,
     onAudioTimeUpdate, onAudioLoaded, onAudioEnded, seekAudio, seekAudioClavier,
     carteDetailRef, detailMapStyle, setDetailMapStyle, ouvrirImage, onToast,
+    onResoudre, resolvingIncident,
   } = props;
+
+  // Le Super Admin voit un bouton de résolution directe (sans dates ni tâches,
+  // le backend l'autorise — cf. CloseIncidentView) à la place du bouton normal
+  // d'implication, tant que l'incident n'est pas déjà résolu.
+  const estSuperAdmin = isSuperAdmin(authService.getCurrentUser());
 
   const [onglet, setOnglet] = useState('apercu');
   const [media, setMedia] = useState('photo');
@@ -513,7 +522,18 @@ export const VueDetail = (props) => {
           <button type="button" className="vd-btn vd-btn-g" onClick={partager}>
             <Share size={16} color="currentColor" />Partager
           </button>
-          {showInvolvementButton && (
+          {showInvolvementButton && estSuperAdmin && (
+            <button
+              type="button"
+              className="vd-btn vd-btn-p"
+              onClick={onResoudre}
+              disabled={!!resolvingIncident}
+            >
+              <TickCircle size={16} variant="Bold" color="currentColor" />
+              {resolvingIncident ? 'Résolution…' : "Résoudre l'incident"}
+            </button>
+          )}
+          {showInvolvementButton && !estSuperAdmin && (
             <div className="vd-agir-wrap" ref={refAgir}>
               <button
                 type="button"
