@@ -18,6 +18,7 @@ const IncidentDetailPage = lazy(() => import('./pages/incident').then((m) => ({ 
 const Impact = lazy(() => import('./pages/impact').then((m) => ({ default: m.Impact })));
 const Profile = lazy(() => import('./pages/profile').then((m) => ({ default: m.Profile })));
 const TrashPage = lazy(() => import('./pages/trash').then((m) => ({ default: m.TrashPage })));
+const AnnoncesPage = lazy(() => import('./pages/annonces').then((m) => ({ default: m.AnnoncesPage })));
 const Organisations = lazy(() => import('./pages/organisations').then((m) => ({ default: m.Organisations })));
 const Agents = lazy(() => import('./pages/agents').then((m) => ({ default: m.Agents })));
 const MesInterventions = lazy(() => import('./pages/mes-interventions').then((m) => ({ default: m.MesInterventions })));
@@ -141,6 +142,15 @@ function App() {
           element={
             <ProtectedRoute>
               <TrashPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <AnnoncesPage />
             </ProtectedRoute>
           }
         />

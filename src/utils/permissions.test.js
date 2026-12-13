@@ -33,23 +33,25 @@ describe('isSuperAdmin', () => {
 });
 
 describe('getAccessibleNavIds', () => {
-  it('donne les 9 entrées au super_admin', () => {
-    expect(getAccessibleNavIds(superAdmin)).toHaveLength(9);
+  it('donne les 10 entrées au super_admin', () => {
+    expect(getAccessibleNavIds(superAdmin)).toHaveLength(10);
     expect(getAccessibleNavIds(superAdmin)).toContain('trash');
+    expect(getAccessibleNavIds(superAdmin)).toContain('annonces');
     expect(getAccessibleNavIds(superAdmin)).toContain('organisations');
   });
 
-  it('donne 7 entrées à org_admin et bureau_agent, sans trash ni organisations', () => {
+  it('donne 7 entrées à org_admin et bureau_agent, sans trash, organisations ni annonces', () => {
     for (const user of [orgAdmin, bureau]) {
       const ids = getAccessibleNavIds(user);
       expect(ids).toHaveLength(7);
       expect(ids).not.toContain('trash');
+      expect(ids).not.toContain('annonces');
       expect(ids).not.toContain('organisations');
     }
   });
 
   it('ignore org_role : un super_admin avec org_role bureau_agent garde tout', () => {
-    expect(getAccessibleNavIds(superAdmin)).toHaveLength(9);
+    expect(getAccessibleNavIds(superAdmin)).toHaveLength(10);
   });
 
   it('ne donne rien à un rôle inconnu', () => {
