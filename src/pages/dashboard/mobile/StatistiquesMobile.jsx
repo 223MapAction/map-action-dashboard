@@ -28,13 +28,15 @@ export const StatistiquesMobile = ({ stats, statut, zoneActive, graviteActive, o
     { id: 'resolved', libelle: 'Résolus', valeur: resolus, note: `${pourcentage(resolus, total)} %`, classe: 'dm-note-resolu' },
   ];
 
-  let cumul = 0;
+  // Segments du conic-gradient : chaque part commence où finit la précédente.
+  // Calcul sans variable réassignée pendant le rendu (règle react-hooks/immutability).
   const anneau = severityData
-    .map((s) => {
-      const debut = cumul;
-      cumul += (s.percentage / sommePourcent) * 100;
-      return `${s.color} ${debut}% ${cumul}%`;
-    })
+    .reduce((segments, s) => {
+      const debut = segments.length ? segments[segments.length - 1].fin : 0;
+      const fin = debut + (s.percentage / sommePourcent) * 100;
+      return [...segments, { couleur: s.color, debut, fin }];
+    }, [])
+    .map(({ couleur, debut, fin }) => `${couleur} ${debut}% ${fin}%`)
     .join(', ');
 
   return (
