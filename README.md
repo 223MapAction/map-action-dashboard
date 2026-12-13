@@ -9,6 +9,26 @@ interviennent ; et les **organisations**, qui pilotent la réponse. Ce dépôt
 contient l'outil des organisations — celui qui reçoit les signalements,
 assigne les missions et suit leur impact.
 
+> **English summary.** Web dashboard used by organizations to receive incident reports, assign field
+> missions and track their impact. It is a client of the
+> [Map Action API](https://github.com/223MapAction/map-action-api) and does not work on its own.
+>
+> **Quick start** (Node.js 20 or later):
+>
+> ```bash
+> git clone https://github.com/223MapAction/map-action-dashboard.git
+> cd map-action-dashboard
+> npm ci
+> cp .env.example .env    # then set VITE_API_BASE_URL to the address of your API
+> npm run dev             # http://localhost:5173
+> ```
+>
+> `VITE_API_BASE_URL` is the only required variable: without it the app refuses to start, so that no machine
+> ever writes to production data by accident. Maps use MapLibre and OpenStreetMap by default, with no
+> third-party account; `VITE_MAPBOX_TOKEN` is optional. Accounts are created on the API side: a Django
+> superuser gets the `super_admin` role. The rest of this README (in French) details variables, roles,
+> deployment and architecture. License: AGPL-3.0.
+
 ## Fonctionnalités
 
 | Page | Rôle |
