@@ -163,6 +163,7 @@ export const IncidentList = ({
   estTelephone = false,
   onPlus,
   chargementPlus = false,
+  repereDefilement,
 }) => {
   const { openDeleteModal, openAssignModal } = useIncidentModalContext();
   const [feuille, setFeuille] = useState(null);
@@ -222,7 +223,7 @@ export const IncidentList = ({
   );
 
   return (
-    <section className="sg" aria-labelledby="sg-titre">
+    <section ref={repereDefilement} className="sg" aria-labelledby="sg-titre">
       <div className="sg-tete">
         <div>
           <h1 id="sg-titre">Signalements</h1>
