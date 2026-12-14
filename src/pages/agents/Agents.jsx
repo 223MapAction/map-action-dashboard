@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
-import { Add, Edit2, Trash, SearchNormal1, ArrowDown2, Profile2User, Call, Filter } from 'iconsax-react';
+import { Add, Edit2, Trash, SearchNormal1, ArrowDown2, Profile2User, Call, Filter, Key } from 'iconsax-react';
 import { ShimmerThumbnail, ShimmerText } from 'react-shimmer-effects';
 import { useSidebarState } from '../../hooks/useSidebarState';
 import { useRechercheDebouncee } from '../../hooks/useRechercheDebouncee';
@@ -13,7 +13,7 @@ import { BandeauErreur } from '../../components/molecules/BandeauErreur';
 import { getOrganisationsService } from '../organisations/service/organisation_service';
 import { getAgentsPageService, getAgentsStatsService } from './service/members_service';
 import AgentsContext from './modale/AgentsModalContext';
-import { AgentFormModal, AgentDeleteModal } from './modale';
+import { AgentFormModal, AgentDeleteModal, AgentResetPasswordModal } from './modale';
 import { ROLES, roleDepuisApi } from './roles';
 import { AvatarAgent, RoleAgent } from './components/AgentIdentity';
 import { formatTelephone, telLien, formatDateLongue } from './format';
@@ -174,6 +174,7 @@ export const Agents = () => {
   // ── Fenêtres ─────────────────────────────────────────────────
   const [formModal, setFormModal] = useState({ open: false, mode: 'create', agent: null });
   const [deleteModal, setDeleteModal] = useState({ open: false, agent: null });
+  const [resetPasswordModal, setResetPasswordModal] = useState({ open: false, agent: null });
 
   const [toast, setToast] = useState(null);
   const afficherToast = (texte) => setToast({ texte, n: Date.now() });
@@ -183,12 +184,18 @@ export const Agents = () => {
   const closeFormModal = () => setFormModal({ open: false, mode: 'create', agent: null });
   const openDelete = (agent) => { if (peutSupprimer(agent)) setDeleteModal({ open: true, agent }); };
   const closeDeleteModal = () => setDeleteModal({ open: false, agent: null });
+  // Dépannage immédiat, réservé au super admin : impose un mot de passe sans
+  // passer par l'e-mail de réinitialisation (utile si l'agent n'y a plus accès).
+  const openResetPassword = (agent) => { if (estSuperAdmin) setResetPasswordModal({ open: true, agent }); };
+  const closeResetPasswordModal = () => setResetPasswordModal({ open: false, agent: null });
 
   const contextValue = {
     formModal,
     closeFormModal,
     deleteModal,
     closeDeleteModal,
+    resetPasswordModal,
+    closeResetPasswordModal,
     afficherToast,
     openEdit,
     mutateAgents: () => {
@@ -201,6 +208,7 @@ export const Agents = () => {
   const actionsDe = (agent) => {
     const actions = [
       peutModifier(agent) && { id: 'edit', label: 'Modifier', icon: Edit2, onSelect: () => openEdit(agent) },
+      estSuperAdmin && { id: 'reset-password', label: 'Réinitialiser le mot de passe', icon: Key, onSelect: () => openResetPassword(agent) },
       peutSupprimer(agent) && { id: 'delete', label: 'Retirer de l’équipe', icon: Trash, tone: 'danger', onSelect: () => openDelete(agent) },
     ].filter(Boolean);
     return actions.length > 0
@@ -477,9 +485,10 @@ export const Agents = () => {
                   .filter(([, v]) => v)
                   .map(([k, v]) => <div key={k} className="anm-kv"><span>{k}</span><b>{v}</b></div>)}
               </div>
-              {(peutModifier(fiche) || peutSupprimer(fiche)) && (
+              {(peutModifier(fiche) || estSuperAdmin || peutSupprimer(fiche)) && (
                 <div className="anm-duo">
                   {peutModifier(fiche) && <button type="button" className="vlm-btn vlm-btn-g" onClick={() => { const a = fiche; setFiche(null); openEdit(a); }}>Modifier</button>}
+                  {estSuperAdmin && <button type="button" className="vlm-btn vlm-btn-g" onClick={() => { const a = fiche; setFiche(null); openResetPassword(a); }}>Réinitialiser le mot de passe</button>}
                   {peutSupprimer(fiche) && <button type="button" className="vlm-btn vlm-btn-g anm-danger" onClick={() => { const a = fiche; setFiche(null); openDelete(a); }}>Retirer de l’équipe</button>}
                 </div>
               )}
@@ -527,6 +536,7 @@ export const Agents = () => {
 
         <AgentFormModal />
         <AgentDeleteModal />
+        <AgentResetPasswordModal />
         {toast && <div key={toast.n} className="ag-toast" role="status">{toast.texte}</div>}
       </div>
     </AgentsContext.Provider>

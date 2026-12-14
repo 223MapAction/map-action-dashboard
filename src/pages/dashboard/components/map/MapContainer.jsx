@@ -606,10 +606,10 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
 
         setIsLoadingMore(false);
 
-        // Pas d'enchaînement automatique : la page suivante ne se charge
-        // qu'au clic sur « Charger plus » ou quand la carte bouge
-        // (onMapMoveEnd). Enchaîner ici chargeait les 385 incidents d'un
-        // coup à l'ouverture du dashboard.
+        // L'enchaînement automatique (plus de bouton « Charger plus ») est
+        // géré par l'effet dédié plus bas, avec un léger délai entre chaque
+        // page pour ne pas répéter l'ancien souci : charger les 385 incidents
+        // d'un coup, en rafale, à l'ouverture du dashboard.
       },
 
       onError: (error) => {
@@ -666,6 +666,18 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
       );
     }, []);
 
+
+  // Les pages suivantes se chargent seules, sans bouton « Charger plus
+  // d'incidents » (gênant pour l'utilisateur) : dès qu'une page arrive et
+  // qu'il en reste d'autres, on enchaîne automatiquement — avec un petit
+  // délai entre chaque page pour ne pas tirer toutes les requêtes en rafale
+  // (c'est justement ce qui avait fait retirer l'enchaînement automatique
+  // la première fois : les 385 incidents chargés d'un coup à l'ouverture).
+  useEffect(() => {
+    if (!hasMorePages || isLoadingMore || isLoadingPage) return;
+    const delai = setTimeout(() => loadMoreIncidents(), 400);
+    return () => clearTimeout(delai);
+  }, [hasMorePages, isLoadingMore, isLoadingPage, loadMoreIncidents]);
 
   /* --------------------------------------------------------------------------
    * MoveEnd stable
@@ -1488,63 +1500,6 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
                 : ''}
             </div>
 
-
-            {hasMorePages && (
-              <button
-                type="button"
-                onClick={
-                  loadMoreIncidents
-                }
-                disabled={
-                  isLoadingMore ||
-                  isLoadingPage
-                }
-                className="btn btn-primary btn-sm"
-                style={{
-                  display: 'flex',
-                  alignItems:
-                    'center',
-                  gap: '8px',
-                  padding:
-                    '8px 16px',
-                  fontSize:
-                    'var(--font-size-body-small)',
-                  fontWeight: '600',
-                  borderRadius:
-                    '20px',
-                  boxShadow:
-                    '0 2px 8px rgba(var(--rgb-ombre), 0.15)',
-                  cursor:
-                    isLoadingMore ||
-                    isLoadingPage
-                      ? 'not-allowed'
-                      : 'pointer',
-                  opacity:
-                    isLoadingMore ||
-                    isLoadingPage
-                      ? 0.7
-                      : 1,
-                }}
-              >
-                {isLoadingMore ||
-                isLoadingPage ? (
-                  <>
-                    <div
-                      className="spinner-border spinner-border-sm"
-                      role="status"
-                    >
-                      <span className="visually-hidden">
-                        Chargement...
-                      </span>
-                    </div>
-
-                    Chargement...
-                  </>
-                ) : (
-                  'Charger plus d’incidents'
-                )}
-              </button>
-            )}
 
           </div>
         )}

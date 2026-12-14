@@ -173,7 +173,7 @@ export const authService = {
    */
   requestPasswordReset: async (email) => {
     try {
-      const response = await axios.post(`${API_URL}/MapApi/password_reset`, { email });
+      const response = await axios.post(`${API_URL}/MapApi/password/`, { email });
       return response.data;
     } catch (error) {
       logger.error('[AUTH] Erreur requestPasswordReset:', error);
@@ -192,6 +192,7 @@ export const authService = {
         email,
         code,
         new_password,
+        new_password_confirm: new_password,
       });
       return response.data;
     } catch (error) {

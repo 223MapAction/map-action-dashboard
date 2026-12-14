@@ -163,6 +163,28 @@ export const updateOrganisationMemberService = async (organisationId, userId, da
 };
 
 /**
+ * Réinitialise directement le mot de passe d'un agent, sans envoi d'e-mail
+ * ni code. Réservé au super admin côté serveur (_can_edit_user).
+ * @param {number|string} userId - ID de l'utilisateur
+ * @param {string} newPassword - Nouveau mot de passe en clair
+ * @returns {Promise<Object>}
+ */
+export const adminResetPasswordService = async (userId, newPassword) => {
+    try {
+        const axios = authService.createAuthenticatedAxios();
+        const response = await axios.put(
+            `${API_URL_BASE}/MapApi/user/${userId}/`,
+            { password: newPassword },
+            { headers: { 'Content-Type': 'application/json' } }
+        );
+        return response.data;
+    } catch (error) {
+        logger.error('[Members] Erreur réinitialisation mot de passe:', error?.response?.status, error?.response?.data);
+        throw error;
+    }
+};
+
+/**
  * Retire un membre d'une organisation
  * @param {number|string} organisationId - ID de l'organisation
  * @param {number|string} userId - ID de l'utilisateur
