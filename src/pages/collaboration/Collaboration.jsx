@@ -38,6 +38,7 @@ import { useSocketCollaborations } from '../../hooks/useSocketCollaborations';
 import { useEstTelephone } from '../incident/mobile/useEstTelephone';
 import { FeuilleBasse } from './mobile/FeuilleBasse';
 import { ChargerPlus } from '../incident/mobile/ChargerPlus';
+import { useEtatSession, useDefilementMemorise, lireSession, ecrireSession } from '../../hooks/useMemoireListe';
 import { ChoixPeriode } from '../incident/mobile/ChoixPeriode';
 import { versIso, depuisIso, libellePeriode } from '../incident/components/IncidentList/periode';
 import '../incident/components/IncidentDetail/vue-detail-mobile.css';
@@ -118,14 +119,20 @@ export const Collaboration = () => {
     saisie: searchInput,
     setSaisie: setSearchInput,
     recherche: search,
-  } = useRechercheDebouncee();
-  const [roleFilter, setRoleFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('accepted');
+  } = useRechercheDebouncee(lireSession('collaborations.recherche', ''));
+  useEffect(() => { ecrireSession('collaborations.recherche', searchInput); }, [searchInput]);
+  // Filtres gardés pour l'onglet : ouvrir un détail démonte la liste, et le
+  // retour la rendait sans filtres.
+  const [roleFilter, setRoleFilter] = useEtatSession('collaborations.role', '');
+  const [statusFilter, setStatusFilter] = useEtatSession('collaborations.statut', 'accepted');
   const [filtreAvancementBureau, setLocalStatusFilter] = useState('all');
   const localStatusFilter = estTelephone ? 'all' : filtreAvancementBureau;
   const [nbDemandes, setNbDemandes] = useState(null);
   const [nbSuggestions, setNbSuggestions] = useState(null);
-  const [dateRange, setDateRange] = useState([null, null]);
+  // Dates gardées en YYYY-MM-DD : sessionStorage ne sait pas garder un Date.
+  const [periodeGardee, setPeriodeGardee] = useEtatSession('collaborations.periode', ['', '']);
+  const dateRange = useMemo(() => periodeGardee.map(depuisIso), [periodeGardee]);
+  const setDateRange = useCallback((plage) => setPeriodeGardee(plage.map(versIso)), [setPeriodeGardee]);
   const [dateFrom, dateTo] = dateRange;
 
   // Le role a sa propre liste, toujours visible (c'est le filtre qu'on change
@@ -395,6 +402,9 @@ export const Collaboration = () => {
     });
   }, [collaborations, search, dateFrom, dateTo]);
 
+  // Au retour d'un détail, la liste reprend là où on l'avait laissée.
+  const repereDefilement = useDefilementMemorise('collaborations.defilement', listeContinue && collaborations.length > 0);
+
   const resetDateRange = () => setDateRange([null, null]);
 
   const openCollabDetail = (collab) => {
@@ -468,7 +478,7 @@ export const Collaboration = () => {
         )}
 
         <main className="collaboration-content">
-          <div className="collab-page vl">
+          <div ref={repereDefilement} className="collab-page vl">
             {/* Sur téléphone, l'erreur descend du haut de l'écran en alerte
                 flottante, au lieu de pousser la liste. */}
             {estTelephone ? swrError && (
