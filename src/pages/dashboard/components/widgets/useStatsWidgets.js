@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
-import { NIVEAUX_GRAVITE, lireRepartitionApi, couleurGravite, gravite } from '../../../../utils/gravite';
+import { NIVEAUX_GRAVITE, couleurGravite, gravite } from '../../../../utils/gravite';
 import { getAllIncidentsFilteredService } from '../../service/dashboard_service';
 import { getIncidentService } from '../../../incident/service/incident_service';
 

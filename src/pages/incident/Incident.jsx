@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
+import { useEtatSession, useDefilementMemorise } from '../../hooks/useMemoireListe';
 import debounce from 'lodash.debounce';
 import { useSidebarState } from '../../hooks/useSidebarState';
 import { Header, Sidebar } from '../../components/layout';
@@ -125,11 +126,13 @@ export const Incident = () => {
   const estTelephone = useEstTelephone();
   const vueEffective = estTelephone ? 'tableau' : vue;
   const listeContinue = isMobile && vueEffective === 'tableau';
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  // Filtres gardés pour l'onglet : ouvrir un détail démonte la liste, et le
+  // retour la rendait sans filtres.
+  const [searchInput, setSearchInput] = useEtatSession('signalements.saisie', '');
+  const [search, setSearch] = useEtatSession('signalements.recherche', '');
+  const [statusFilter, setStatusFilter] = useEtatSession('signalements.statut', '');
   // Plage de dates (YYYY-MM-DD). Vide par défaut : tous les signalements.
-  const [periode, setPeriode] = useState({ debut: '', fin: '' });
+  const [periode, setPeriode] = useEtatSession('signalements.periode', { debut: '', fin: '' });
   const periodeActive = periode.debut && periode.fin && periode.debut <= periode.fin ? periode : null;
   const clePeriode = periodeActive ? `${periodeActive.debut}_${periodeActive.fin}` : '';
 
@@ -137,7 +140,7 @@ export const Incident = () => {
   // ~3 s côté serveur, et à 200 ms un mot tapé en déclenchait plusieurs.
   const debouncedSetSearch = React.useMemo(
     () => debounce((val) => setSearch(val.trim().length === 1 ? '' : val), 400),
-    []
+    [setSearch]
   );
 
   useEffect(() => {
@@ -210,6 +213,9 @@ export const Incident = () => {
     : [];
 
   const incidents = rawList.map((inc) => adaptIncidentData(inc, currentUserId));
+
+  // Au retour d'un détail, la liste reprend là où on l'avait laissée.
+  const repereDefilement = useDefilementMemorise('signalements.defilement', listeContinue && incidents.length > 0);
 
   // ── États locaux pour la gestion des modales d'incidents ─────────────────────
   const [deleteModal, setDeleteModal] = useState({ open: false, incident: null });
@@ -332,6 +338,7 @@ export const Incident = () => {
               estTelephone={estTelephone}
               onPlus={chargerPlus}
               chargementPlus={chargementPlus}
+              repereDefilement={repereDefilement}
             />
           </div>
           <PiedDePage />
