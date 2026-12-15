@@ -1,0 +1,1 @@
+export { AnnoncesPage } from './Annonces';

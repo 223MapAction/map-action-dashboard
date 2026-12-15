@@ -66,6 +66,7 @@ const GROUPES_PLUS = [
   },
   {
     lignes: [
+      { id: 'annonces', libelle: 'Notifications', chemin: '/notifications', fond: '#0369A1', icone: <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2M10 21h4" /> },
       { id: 'trash', libelle: 'Corbeille', chemin: '/trash', fond: '#64748B', icone: <path d="M5 7h14M7 7l1 13h8l1-13M9 7V4h6v3" /> },
     ],
   },

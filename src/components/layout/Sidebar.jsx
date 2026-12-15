@@ -4,7 +4,7 @@ import { authService } from '../../pages/auth/services/authService';
 import { getAccessibleNavIds } from '../../utils/permissions';
 import {
   Element4,
-  Briefcase, Award, Trash, Buildings2, Profile2User, Lock1
+  Briefcase, Award, Trash, Buildings2, Profile2User, Lock1, Notification
 } from 'iconsax-react';
 import logoMapActionMin from '../../assets/logo-min.webp';
 import './sidebar.css';
@@ -42,6 +42,7 @@ export const Sidebar = ({ isOpen, onClose, isCollapsed: controlledCollapsed, onC
     { id: 'organisations', label: 'Organisations', icon: Buildings2, path: '/organisations', group: 'Réseau' },
     { id: 'agents', label: 'Agents', icon: Profile2User, path: '/agents', group: 'Réseau' },
     { id: 'impact', label: 'Impact', icon: Award, path: '/impact', group: 'Résultats' },
+    { id: 'annonces', label: 'Notifications', icon: Notification, path: '/notifications', group: 'bas' },
     { id: 'trash', label: 'Corbeille', icon: Trash, path: '/trash', group: 'bas' },
   ];
 

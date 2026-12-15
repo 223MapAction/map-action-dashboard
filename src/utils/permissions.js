@@ -24,6 +24,7 @@ export const NAV_IDS = [
   'agents',
   'impact',
   'profile',
+  'annonces',
   'trash',
 ];
 
