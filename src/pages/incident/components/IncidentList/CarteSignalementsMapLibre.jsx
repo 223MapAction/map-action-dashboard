@@ -1,10 +1,8 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map, Marker, Popup, NavigationControl } from 'react-map-gl/maplibre';
+import { Map, Marker, Popup, NavigationControl } from '@vis.gl/react-maplibre';
 
 /**
  * Carte MapLibre de la liste des signalements.
- * Séparée de CarteSignalementsMapbox.jsx : voir dashboard/components/map/MapViewMapLibre.jsx
- * pour la raison (paquets react-map-gl/maplibre et /mapbox non mélangeables).
  */
 export const CarteSignalementsMapLibre = ({ carteRef, mapStyle, initialViewState, points, selection, onSelect, fiche }) => (
   <Map

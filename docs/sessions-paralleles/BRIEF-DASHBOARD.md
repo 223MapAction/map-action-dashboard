@@ -26,7 +26,7 @@ TabBar : 5 onglets, Carte, Signalements (badge), Interventions, Collaborations, 
 ## Repères techniques
 
 - Les pages montent elles-mêmes `<Sidebar>` et `<Header>` ; `useSidebarState` gère le tiroir actuel.
-- Carte : react-map-gl, MapLibre ou Mapbox selon `IS_MAPBOX`. Réglages à garder : minZoom 2, maxZoom 18, gestes coopératifs (`utils/gestesCarte`), fitBounds maxZoom 10 padding 80, flyTo zoom max(courant, 10).
+- Carte : react-map-gl/maplibre (seul moteur ; Mapbox ne fournit que le fond satellite). Réglages à garder : minZoom 2, maxZoom 18, gestes coopératifs (`utils/gestesCarte`), fitBounds maxZoom 10 padding 80, flyTo zoom max(courant, 10).
 - Gravité : `utils/gravite` (Élevée, Moyenne, Faible). Lieu : `utils/lieuIncident`.
 - Fenêtres : `Dialogue` (centré, feuille basse sous 640 px, `pied`/`children` peuvent être des fonctions recevant `{close}`, `verrouille` bloque la fermeture).
 - Données : SWR (`keepPreviousData`, `useSWRInfinite`). Ne reprendre que les champs existants des services du dashboard.

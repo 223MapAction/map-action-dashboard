@@ -5,10 +5,8 @@ import {
   ArrowLeft2, Crown1, TickCircle, Gallery, Add,
   MagicStar, Copy, Routing2, Danger, ShieldTick, Lock1, UserAdd, InfoCircle, Location, Calendar, Messages2,
 } from 'iconsax-react';
-import { IS_MAPBOX } from '../../config/mapEngine';
 import { OSM_STYLE, MAPBOX_SATELLITE_STYLE, HAS_SATELLITE_STYLE as HAS_MAPBOX_SATELLITE } from '../../config/mapStyles';
 import { MapDetailViewMapLibre } from '../incident/components/IncidentDetail/MapDetailViewMapLibre';
-import { MapDetailViewMapbox } from '../incident/components/IncidentDetail/MapDetailViewMapbox';
 import { Jauge } from '../incident/components/IncidentDetail/VueDetail';
 import { nombre, niveauScore } from '../incident/components/IncidentDetail/mesures';
 import { BlurryImage } from '../../components/atoms/BlurryImage';
@@ -23,7 +21,7 @@ import '../collaboration/mobile/collaboration-mobile.css';
 import { useEstTelephone } from '../incident/mobile/useEstTelephone';
 import { FeuilleActions } from '../incident/mobile/FeuilleActions';
 
-const MapDetailView = IS_MAPBOX ? MapDetailViewMapbox : MapDetailViewMapLibre;
+const MapDetailView = MapDetailViewMapLibre;
 
 // Les quatre états qu'un signalement traverse côté API.
 const ETAPES = ['declared', 'taken_into_account', 'in_progress', 'resolved'];

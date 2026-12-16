@@ -1,18 +1,15 @@
 import { useEffect } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map, Marker, Popup, Source, Layer } from 'react-map-gl/maplibre';
+import { Map, Marker, Popup, Source, Layer } from '@vis.gl/react-maplibre';
 import { CountryFocusLayer } from './CountryFocusLayer';
 import { BulleIncident } from './BulleIncident';
 import { activerGestesCooperatifs } from '../../../../utils/gestesCarte';
 
 /**
- * Carte MapLibre du dashboard.
- *
- * Separee de MapViewMapbox.jsx a dessein : react-map-gl/maplibre et
- * react-map-gl/mapbox sont deux paquets distincts, chacun avec ses propres
- * Map/Marker/Popup, incompatibles entre eux dans un meme composant.
- * MapContainer choisit laquelle des deux rendre via IS_MAPBOX et lui passe
- * les memes props/donnees.
+ * Carte MapLibre du dashboard (moteur libre, seul moteur de cartes depuis
+ * le retrait de Mapbox GL). Le fond satellite, quand une cle Mapbox est
+ * configuree, est une simple source d'images affichee par MapLibre
+ * (voir config/mapStyles.js).
  */
 export const MapViewMapLibre = ({
   carteRef,

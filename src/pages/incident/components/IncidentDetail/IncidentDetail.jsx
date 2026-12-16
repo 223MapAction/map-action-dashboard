@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { IS_MAPBOX } from '../../../../config/mapEngine';
 import { MapDetailViewMapLibre } from './MapDetailViewMapLibre';
-import { MapDetailViewMapbox } from './MapDetailViewMapbox';
 import { activerGestesCooperatifs } from '../../../../utils/gestesCarte';
 import { OSM_STYLE, MAPBOX_SATELLITE_STYLE, HAS_SATELLITE_STYLE as HAS_MAPBOX_SATELLITE } from '../../../../config/mapStyles';
 import useSWR from 'swr';

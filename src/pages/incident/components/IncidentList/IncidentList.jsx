@@ -10,10 +10,8 @@ import { TableActionsMenu } from '../../../../components/molecules/TableActionsM
 import { gravite, libelleGravite } from '../../../../utils/gravite';
 import { titreIncident, descriptionRedondante } from '../../../../utils/titreIncident';
 import { lieuIncident } from '../../../../utils/lieuIncident';
-import { IS_MAPBOX } from '../../../../config/mapEngine';
 import { OSM_STYLE } from '../../../../config/mapStyles';
 import { CarteSignalementsMapLibre } from './CarteSignalementsMapLibre';
-import { CarteSignalementsMapbox } from './CarteSignalementsMapbox';
 import { ETATS, etatDe, nomEtatPluriel, quandRelatif, auteurDe, priseEnChargeDe } from './formatSignalement';
 import { FeuilleActions } from '../../mobile/FeuilleActions';
 import { FiltresSignalements } from '../../mobile/FiltresSignalements';
@@ -25,7 +23,7 @@ import '../../mobile/mobile.css';
 
 const etatLibelle = (valeur) => ETATS.find((e) => e.valeur === valeur)?.libelle || '';
 
-const CarteSignalements = IS_MAPBOX ? CarteSignalementsMapbox : CarteSignalementsMapLibre;
+const CarteSignalements = CarteSignalementsMapLibre;
 
 // La description complète, sauf quand elle ne fait que répéter le titre (ou
 // qu'il s'agit du libellé de repli posé par l'adaptateur de la page).
