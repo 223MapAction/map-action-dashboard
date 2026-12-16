@@ -1,0 +1,1 @@
+import{P as e,z as t}from"./index-BwfzQcRP.js";import{r as n}from"./EscapeToClose-vbbz7YUY.js";var r=t(e(),1),i=t(n(),1),a=(e=``)=>{let[t,n]=r.useState(e),[a,o]=r.useState(e),s=r.useMemo(()=>(0,i.default)(e=>o(e),250),[]);return r.useEffect(()=>()=>s.cancel(),[s]),{saisie:t,setSaisie:e=>{n(e),s(e)},recherche:a,reinitialiser:()=>{s.cancel(),n(``),o(``)}}};export{a as t};

@@ -1,0 +1,1 @@
+import{P as e,z as t}from"./index-BwfzQcRP.js";var n=t(e(),1),r=`(max-width: 640px)`,i=()=>{let[e,t]=n.useState(()=>typeof window<`u`&&!!window.matchMedia?.(r).matches);return n.useEffect(()=>{let e=window.matchMedia?.(r);if(!e)return;let n=e=>t(e.matches);return e.addEventListener(`change`,n),()=>e.removeEventListener(`change`,n)},[]),e};export{i as t};
