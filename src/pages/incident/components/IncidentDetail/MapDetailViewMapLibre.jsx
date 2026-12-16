@@ -1,11 +1,9 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map, Marker, NavigationControl, FullscreenControl, Source, Layer } from 'react-map-gl/maplibre';
+import { Map, Marker, NavigationControl, FullscreenControl, Source, Layer } from '@vis.gl/react-maplibre';
 import { cercleGeoJSON } from './cercleZone';
 
 /**
  * Mini-carte MapLibre de la fiche incident.
- * Separee de MapDetailViewMapbox.jsx : voir MapContainer/MapViewMapLibre.jsx
- * pour la raison (paquets react-map-gl/maplibre et /mapbox non-melangeables).
  */
 export const MapDetailViewMapLibre = ({ carteRef, longitude, latitude, mapStyle, rayon, couleur = '#F97316' }) => (
   <Map

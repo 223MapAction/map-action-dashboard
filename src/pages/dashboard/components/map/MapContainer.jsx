@@ -19,7 +19,6 @@ import { useIncidentPrediction } from '../../../../hooks/useIncidentPredictions'
 
 import { MapViewMapLibre } from './MapViewMapLibre';
 import { PanneauDetail } from './PanneauDetail';
-import { MapViewMapbox } from './MapViewMapbox';
 import { ApercuMobile } from '../../mobile/ApercuMobile';
 import { HabillageCarteMobile } from '../../mobile/HabillageCarteMobile';
 
@@ -42,10 +41,6 @@ import {
   MAPBOX_SATELLITE_STYLE,
   HAS_MAPBOX_TOKEN,
 } from '../../../../config/mapStyles';
-
-import {
-  IS_MAPBOX,
-} from '../../../../config/mapEngine';
 
 import './map.css';
 
@@ -97,7 +92,8 @@ const MAP_STYLES = {
     style: OSM_STYLE,
   },
 
-  ...(IS_MAPBOX && HAS_MAPBOX_TOKEN
+  // Fond satellite : images Mapbox affichées par MapLibre, si une clé est configurée.
+  ...(HAS_MAPBOX_TOKEN
     ? {
         satellite: {
           id: 'satellite',
@@ -1204,7 +1200,7 @@ export const MapContainer = ({ filtreExterne = null, cible = null, onFiltresChan
          * ---------------------------------------------------------------- */}
 
         {(() => {
-          const MapView = IS_MAPBOX ? MapViewMapbox : MapViewMapLibre;
+          const MapView = MapViewMapLibre;
           return (
             <MapView
               carteRef={carteRef}

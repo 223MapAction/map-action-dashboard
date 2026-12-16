@@ -6,10 +6,8 @@ import {
   TickCircle,
 } from 'iconsax-react';
 import { ShimmerThumbnail, ShimmerTitle, ShimmerText } from 'react-shimmer-effects';
-import { IS_MAPBOX } from '../../../../config/mapEngine';
 import { OSM_STYLE, MAPBOX_SATELLITE_STYLE, HAS_SATELLITE_STYLE as HAS_MAPBOX_SATELLITE } from '../../../../config/mapStyles';
 import { MapDetailViewMapLibre } from './MapDetailViewMapLibre';
-import { MapDetailViewMapbox } from './MapDetailViewMapbox';
 import { BlurryImage } from '../../../../components/atoms/BlurryImage';
 import { gravite, couleurGravite, couleurTexteGravite, libelleGravite } from '../../../../utils/gravite';
 import { titreIncident, descriptionRedondante } from '../../../../utils/titreIncident';
@@ -119,7 +117,7 @@ const Ligne = ({ libelle, valeur, aide, zero }) => (
   </div>
 );
 
-const MapDetailView = IS_MAPBOX ? MapDetailViewMapbox : MapDetailViewMapLibre;
+const MapDetailView = MapDetailViewMapLibre;
 
 const VidePrediction = ({ predictionError }) => (
   <div className="vd-empty">

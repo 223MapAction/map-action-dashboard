@@ -19,8 +19,7 @@ const chargerFrontieres = () => {
  * cadre la camera dessus. Sans iso, rien n'est affiche et la camera revient
  * a la vue par defaut.
  *
- * Source et Layer sont passes par la carte appelante : react-map-gl/maplibre
- * et react-map-gl/mapbox ont chacun les leurs (voir MapViewMapLibre.jsx).
+ * Source et Layer sont passes par la carte appelante (@vis.gl/react-maplibre).
  */
 export const CountryFocusLayer = ({ Source, Layer, carteRef, iso, vueParDefaut }) => {
   const [frontieres, setFrontieres] = useState(null);

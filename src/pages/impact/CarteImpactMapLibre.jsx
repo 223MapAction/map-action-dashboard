@@ -1,13 +1,11 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect } from 'react';
-import { Map, Marker, Source, Layer } from 'react-map-gl/maplibre';
+import { Map, Marker, Source, Layer } from '@vis.gl/react-maplibre';
 import { COUCHE_REMPLISSAGE, COUCHE_CONTOUR } from './carte';
 import { activerGestesCooperatifs } from '../../utils/gestesCarte';
 
 /**
  * Carte MapLibre des zones d'impact.
- * Séparée de CarteImpactMapbox.jsx : voir dashboard/components/map/MapViewMapLibre.jsx
- * pour la raison (paquets react-map-gl/maplibre et /mapbox non mélangeables).
  *
  * Mêmes gestes et mêmes bornes de zoom que la carte du dashboard : la molette
  * seule fait défiler la page, Ctrl + molette zoome la carte.

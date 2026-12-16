@@ -11,13 +11,11 @@ import { BlurryImage } from '../../components/atoms/BlurryImage';
 import Pagination from '../../components/molecules/Pagination';
 import { BandeauErreur } from '../../components/molecules/BandeauErreur';
 import { authService } from '../auth/services/authService';
-import { IS_MAPBOX } from '../../config/mapEngine';
 import { OSM_STYLE } from '../../config/mapStyles';
 import { getGlobalImpactService, getImpactIncidentsService } from './service/impact_service';
 import { lireGlobal, lireSignalement } from './donnees';
 import { zonesGeoJSON, emprise } from './carte';
 import { CarteImpactMapLibre } from './CarteImpactMapLibre';
-import { CarteImpactMapbox } from './CarteImpactMapbox';
 import { useEstTelephone } from '../incident/mobile/useEstTelephone';
 import { FeuilleBasse } from '../collaboration/mobile/FeuilleBasse';
 import { OffcanvasModal } from '../../components/molecules/OffcanvasModal';
@@ -25,7 +23,7 @@ import './impact-page.css';
 import './impact-mobile.css';
 import { PiedDePage } from '../../components/layout/PiedDePage';
 
-const CarteImpact = IS_MAPBOX ? CarteImpactMapbox : CarteImpactMapLibre;
+const CarteImpact = CarteImpactMapLibre;
 const VUE_PAR_DEFAUT = { longitude: -8, latitude: 12.6, zoom: 5 };
 const TAILLE_PAGE = 10;
 
